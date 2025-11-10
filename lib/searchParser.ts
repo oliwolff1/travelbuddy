@@ -87,6 +87,7 @@ function parseRestaurantSection(section: string): Restaurant | null {
     const neighborhood = extractField(section, ['neighborhood', 'area', 'location', 'district']);
     const description = extractDescription(section, name);
     const imageUrl = extractImageUrl(section);
+    const website = extractWebsite(section);
 
     return {
       name,
@@ -95,6 +96,7 @@ function parseRestaurantSection(section: string): Restaurant | null {
       neighborhood: neighborhood || 'City Center',
       description: description || `A great dining spot in the area.`,
       imageUrl: imageUrl || PLACEHOLDER_IMAGE,
+      website: website || undefined,
     };
   } catch (error) {
     console.error('Error parsing restaurant section:', error);
@@ -226,25 +228,52 @@ function extractDescription(text: string, name: string): string | null {
 }
 
 /**
- * Extract image URL
+ * Extract image URL - use Unsplash for reliable restaurant images
  */
 function extractImageUrl(text: string): string | null {
-  // Look for URLs (https://...)
-  const urlPattern = /https?:\/\/[^\s)]+\.(jpg|jpeg|png|webp)/gi;
-  const match = text.match(urlPattern);
+  // Always use Unsplash for reliable, high-quality restaurant images
+  // Using hash of text for consistency (same restaurant = same image)
+  const seed = Math.abs(hashCode(text)) % 1000;
+  return `https://source.unsplash.com/800x600/?restaurant,food&sig=${seed}`;
+}
 
-  if (match && match.length > 0) {
-    return match[0];
+/**
+ * Simple hash function for consistent image selection
+ */
+function hashCode(str: string): number {
+  let hash = 0;
+  for (let i = 0; i < Math.min(str.length, 100); i++) {
+    const char = str.charCodeAt(i);
+    hash = ((hash << 5) - hash) + char;
+    hash = hash & hash;
+  }
+  return hash;
+}
+
+/**
+ * Extract website URL
+ */
+function extractWebsite(text: string): string | null {
+  // Look for website field with keywords
+  const websitePattern = /(?:website|url|site|web)[:\s]+(https?:\/\/[^\s\n)]+)/i;
+  const match = text.match(websitePattern);
+
+  if (match && match[1]) {
+    return match[1].trim();
   }
 
-  // Look for markdown images ![alt](url)
-  const markdownPattern = /!\[[^\]]*\]\(([^)]+)\)/g;
-  const markdownMatch = text.match(markdownPattern);
+  // Look for any http/https URL that's not an image
+  const urlPattern = /https?:\/\/[^\s)]+/gi;
+  const urls = text.match(urlPattern);
 
-  if (markdownMatch) {
-    const urlMatch = markdownMatch[0].match(/\(([^)]+)\)/);
-    if (urlMatch) {
-      return urlMatch[1];
+  if (urls && urls.length > 0) {
+    // Filter out image URLs
+    const nonImageUrls = urls.filter(url =>
+      !url.match(/\.(jpg|jpeg|png|webp|gif)$/i)
+    );
+
+    if (nonImageUrls.length > 0) {
+      return nonImageUrls[0].trim();
     }
   }
 
