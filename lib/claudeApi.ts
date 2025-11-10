@@ -30,6 +30,7 @@ Please provide detailed information about each restaurant including:
 - Price range (using $ symbols)
 - Neighborhood/area
 - A brief 1-sentence description
+- Website URL (if available)
 
 Format the response as a structured numbered list with clear sections for each restaurant. Focus on real, well-known establishments.`,
         },
@@ -90,6 +91,7 @@ Please suggest 10 different restaurants that better match the user's feedback. P
 - Price range
 - Neighborhood
 - Brief description
+- Website URL (if available)
 
 Format as a numbered list.`,
         },

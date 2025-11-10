@@ -40,6 +40,7 @@ export interface Restaurant {
   neighborhood: string;
   description: string;
   imageUrl: string;
+  website?: string;
   latitude?: number;
   longitude?: number;
 }
